@@ -25,15 +25,22 @@ public class MainActivity extends Activity {
             @Override
             public void onReceivedError(WebView v, WebResourceRequest r, WebResourceError e) {
                 if (r.isForMainFrame()) {
-                    v.loadData("<body style='background:#070b14;color:#d7e3ff;font-family:monospace;text-align:center;padding:40px'>"
+                    String html = "<body style='background:#070b14;color:#d7e3ff;font-family:monospace;text-align:center;padding:40px'>"
                         + "<h2 style='color:#00ffa3'>DevShell offline</h2>"
                         + "<p>Jalankan di Termux:<br><b>python devshell.py</b></p>"
-                        + "<button onclick=\"location.href='" + URL + "'\" style='padding:12px 24px;border:0;border-radius:10px;background:#00ffa3;font-weight:bold'>COBA LAGI</button>",
-                        "text/html", "utf-8");
+                        + "<button onclick=\"location.href='" + URL + "'\" style='padding:12px 24px;border:0;border-radius:10px;background:#00ffa3;font-weight:bold'>COBA LAGI</button></body>";
+                    v.loadDataWithBaseURL(null, html, "text/html", "utf-8", null);
                 }
             }
         });
         web.loadUrl(URL);
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        // otomatis coba lagi saat kembali dari Termux
+        if (web != null && web.getUrl() != null && !web.getUrl().startsWith("http://127.0.0.1")) web.loadUrl(URL);
     }
 
     @Override
